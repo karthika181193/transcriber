@@ -29,10 +29,11 @@ requirements.txt
 
 ## Setup (Mac)
 
-1. Open Terminal and go to the project folder:
+1. Open Terminal, clone the project and go into the folder:
 
    ```bash
-   cd ~/Desktop/transcribe
+   git clone https://github.com/karthika181193/transcriber.git
+   cd transcriber
    ```
 
 2. Create and activate a virtual environment:
@@ -84,7 +85,7 @@ To transcribe a file without the page (WAV, MP3, M4A and so on):
 curl -F "file=@recording.mp3" http://localhost:8000/api/transcribe-file
 ```
 
-To stop the server press `Ctrl+C`. Next time you only need steps 1, 2 (just `source .venv/bin/activate`), 5 and 6.
+To stop the server press `Ctrl+C`. Next time you only need `cd transcriber`, step 2 (just `source .venv/bin/activate`), 5 and 6.
 
 ## API
 
