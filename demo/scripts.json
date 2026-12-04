@@ -1,0 +1,37 @@
+[
+  {
+    "id": "standup",
+    "title": "Team standup",
+    "voice": "Kore",
+    "custom": false,
+    "text": "Morning everyone. Quick update from my side. I finished the login page yesterday and pushed it for review. Today I'm picking up the payment retry bug, the one where users get charged twice on a slow connection. I'm blocked on the staging database, so Ravi, could you reset it after this call? That's it from me."
+  },
+  {
+    "id": "interview",
+    "title": "Interview question",
+    "voice": "Charon",
+    "custom": false,
+    "text": "Thanks for coming in today. Let's start with something practical. Can you walk me through a time when a production system went down on your watch? What did you check first, how did you find the root cause, and what did you change afterwards so it wouldn't happen again?"
+  },
+  {
+    "id": "support-call",
+    "title": "Customer support call",
+    "voice": "Puck",
+    "custom": false,
+    "text": "Hi, I'm calling about order number four eight two seven one. It was supposed to arrive last Tuesday, but the tracking page still says it's in the warehouse. I've already emailed twice. Could you either ship it express today or refund me the forty nine dollars? My email is the same one on the account."
+  },
+  {
+    "id": "lecture",
+    "title": "Lecture snippet",
+    "voice": "Aoede",
+    "custom": false,
+    "text": "So before we move on, remember the key idea from today. A cache only helps when the same data is read many more times than it is written. If your data changes on every request, the cache just adds another place for things to go wrong. Next week we'll look at how to pick an eviction policy."
+  },
+  {
+    "id": "voice-note",
+    "title": "Voice note with numbers",
+    "voice": "Leda",
+    "custom": false,
+    "text": "Note to self. Call the dentist on Monday at ten thirty. Pay the electricity bill, it's one hundred and twelve pounds, before the fifteenth. And book train tickets to Manchester for the twenty second, leaving after six in the evening."
+  }
+]

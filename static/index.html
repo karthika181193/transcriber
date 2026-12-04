@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Live Transcription</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f4f4f2;
+      color: #1d1d1f;
+    }
+    main { max-width: 760px; margin: 40px auto; padding: 0 20px; }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    .sub { color: #6b6b6b; font-size: 14px; margin: 0 0 20px; }
+    .bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+    button, .upload {
+      font: inherit;
+      font-size: 14px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid #c9c9c6;
+      background: #fff;
+      color: #1d1d1f;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.45; cursor: default; }
+    #record.on { background: #c62828; border-color: #c62828; color: #fff; }
+    .upload input { display: none; }
+    #status { font-size: 13px; color: #6b6b6b; margin-left: auto; }
+    #status.error { color: #c62828; }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #bbb; margin-right: 6px; }
+    .dot.live { background: #2e7d32; animation: pulse 1s infinite; }
+    @keyframes pulse { 50% { opacity: 0.3; } }
+    .box {
+      background: #fff;
+      border: 1px solid #e0e0dc;
+      border-radius: 10px;
+      padding: 16px 18px;
+      min-height: 180px;
+      max-height: 340px;
+      overflow-y: auto;
+      font-size: 17px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+    .box .pending { color: #8a8a8a; }
+    .box .hint { color: #a0a0a0; }
+    .caret {
+      display: inline-block;
+      width: 2px;
+      height: 1.1em;
+      background: #2e7d32;
+      vertical-align: text-bottom;
+      margin-left: 2px;
+      animation: pulse 1s infinite;
+    }
+    #results { margin-top: 20px; display: none; }
+    #results h2 { font-size: 15px; margin: 18px 0 6px; }
+    #results p, #results ul { margin: 0; font-size: 15px; line-height: 1.55; }
+    #results ul { padding-left: 20px; }
+    .clean { white-space: pre-wrap; }
+    .player { display: none; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .player audio { flex: 1; height: 36px; }
+    .demo { margin-top: 32px; border-top: 1px solid #e0e0dc; padding-top: 20px; }
+    .demo h2 { font-size: 16px; margin: 0 0 4px; }
+    #scripts { list-style: none; padding: 0; margin: 0 0 16px; }
+    #scripts li {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: #fff;
+      border: 1px solid #e0e0dc;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    #scripts .info { flex: 1; min-width: 0; }
+    #scripts strong { font-size: 14px; }
+    #scripts .voice { font-size: 12px; color: #8a8a8a; margin-left: 6px; }
+    #scripts .preview { font-size: 13px; color: #6b6b6b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .new-script { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+    .new-script input, .new-script select, .new-script textarea {
+      font: inherit;
+      font-size: 14px;
+      padding: 8px 10px;
+      border: 1px solid #c9c9c6;
+      border-radius: 8px;
+      background: #fff;
+    }
+    .new-script textarea { grid-column: 1 / -1; resize: vertical; }
+    .new-script button { grid-column: 1 / -1; justify-self: start; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Live Transcription</h1>
+    <p class="sub">Speak into your microphone or upload an audio file. Words appear as they are recognised.</p>
+
+    <div class="bar">
+      <button id="record">Start recording</button>
+      <label class="upload" id="uploadLabel">Upload audio<input type="file" id="file" accept="audio/*"></label>
+      <button id="clear">Clear</button>
+      <span id="status"><span class="dot" id="dot"></span><span id="statusText">Ready</span></span>
+    </div>
+
+    <div class="player" id="playerBox">
+      <audio id="player" controls></audio>
+      <button id="playLive">Play and transcribe live</button>
+    </div>
+
+    <div class="box" id="transcript"><span class="hint">Transcript will appear here.</span></div>
+
+    <div class="bar" style="margin-top: 12px;">
+      <button id="process" disabled>Clean up and summarise</button>
+      <button id="downloadTxt" disabled>Download .txt</button>
+      <button id="downloadJson" disabled>Download .json</button>
+      <span id="timer" style="margin-left: auto; font-size: 13px; color: #6b6b6b;">0:00</span>
+    </div>
+
+    <section id="results">
+      <h2>Summary</h2>
+      <p id="summary"></p>
+      <h2>Key points</h2>
+      <ul id="keyPoints"></ul>
+      <div id="actionsBlock">
+        <h2>Action items</h2>
+        <ul id="actionItems"></ul>
+      </div>
+      <h2>Clean transcript</h2>
+      <p class="clean" id="cleanText"></p>
+    </section>
+
+    <section class="demo">
+      <h2>Demo scripts</h2>
+      <p class="sub">Each script is a spoken clip. Play sends it through the live transcription the same way the microphone does, then compares the result with the script.</p>
+      <ul id="scripts"></ul>
+      <div class="new-script">
+        <input id="newTitle" placeholder="Title" maxlength="60">
+        <select id="newVoice"></select>
+        <textarea id="newText" rows="3" maxlength="1500" placeholder="Type something to turn into speech"></textarea>
+        <button id="saveScript">Save as speech</button>
+      </div>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
